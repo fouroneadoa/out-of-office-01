@@ -29,7 +29,18 @@ def output_dir():
     return "/output"
 
 
+def validate_entry():
+    """Check the entry is a single usable line before writing it."""
+    if not 1 <= len(ENTRY) <= MAX_CHARS:
+        raise SystemExit("entry must be 1-%d characters" % MAX_CHARS)
+    if not ENTRY.strip():
+        raise SystemExit("entry is blank")
+    if not ENTRY.endswith("."):
+        raise SystemExit("entry must end with '.'")
+
+
 def main():
+    validate_entry()
     if len(ENTRY) != 134:
         raise SystemExit("entry length changed: %d chars" % len(ENTRY))
     if not 1 <= len(ENTRY) <= MAX_CHARS:
@@ -44,6 +55,15 @@ def main():
     path = os.path.join(out, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
+    verify_output(path)
+
+
+def verify_output(path):
+    """Read entry.txt back and confirm it matches ENTRY exactly."""
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise SystemExit("entry.txt does not match ENTRY")
 
 
 if __name__ == "__main__":
